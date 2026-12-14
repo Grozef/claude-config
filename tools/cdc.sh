@@ -14,7 +14,8 @@
 #       Convertit un fichier déjà rempli (cas workflow : scaffold -> remplissage -> render).
 #       Par défaut : .html + .pdf (Chrome/Edge headless) + .docx (templates/reference-cdc.docx,
 #       titre du YAML reporté dans l'en-tête). --html / --docx restent acceptés.
-#       Images relatives au .md (<stem>-diagrams/*.png) incluses (resource-path de md2html/md2docx).
+#       Images relatives au .md (<stem>-diagrams/*.png) incluses (resource-path de md2html/md2docx),
+#       centrées et à la taille maximale de la page (docx_post, doc-theme.css).
 #       Lint BLOQUANT avant conversion : un échec arrête le rendu.
 #       Branding HTML : le kit $CLAUDE_BRAND_DIR (vault.conf) est appliqué PAR DÉFAUT s'il existe.
 #       --brand <nom|dir> pour un autre kit, --no-brand pour désactiver.
@@ -81,7 +82,10 @@ trame_for() {
 # charges » est du texte fixe, on y reporte le title: du YAML ; sans YAML (CDC antérieurs au
 # modèle), le premier titre « # » privé de « Cahier des charges — » ; sans titre du tout, le
 # placeholder est retiré ; resté « [Nom du projet] » (squelette fill) -> inchangé ;
-# (2) pandoc écrit les tableaux en largeur auto, le modèle est en pleine largeur.
+# (2) pandoc écrit les tableaux en largeur auto, le modèle est en pleine largeur ;
+# (3) figures (image seule dans son paragraphe) et légendes centrées ; chaque image prend la
+# taille maximale qui tient dans la zone de texte (largeur, et hauteur moins 2 cm pour la
+# légende et le lien), sauf si le markdown fixe sa taille ({width=…} / {height=…}).
 docx_post() {
   local dx="$1" md="$2" title
   if head -1 "$md" | grep -qx -- '---'; then
@@ -89,11 +93,72 @@ docx_post() {
   else
     title="$(grep -m1 '^# ' "$md" | sed 's/^# *//; s/^Cahier des charges *\(—\|-\) *//' || true)"
   fi
-  "$PY" - "$(winpath "$dx")" "$title" <<'PY'
-import sys, zipfile, shutil, tempfile
-from xml.sax.saxutils import escape
+  "$PY" - "$(winpath "$dx")" "$title" "$(winpath "$md")" <<'PY'
+import json, re, subprocess, sys, zipfile, shutil, tempfile
+from urllib.parse import unquote
+from xml.sax.saxutils import escape, unescape
 path, title = sys.argv[1], escape(sys.argv[2])
 placeholder = '[Nom du projet]'
+# images dont le markdown fixe la taille : centrées, pas redimensionnées. Lues dans l'AST de
+# pandoc (blocs de code, références, échappements et titres déjà résolus) et repérées par
+# (chemin, rang de ce chemin), une même image pouvant être posée avec et sans taille.
+fixed, seen = set(), {}
+
+
+def walk(n):
+    if isinstance(n, dict):
+        if n.get('t') == 'Image':
+            (_, _, kv), _, (src, _) = n['c']
+            src = unquote(src)
+            r = seen[src] = seen.get(src, -1) + 1
+            if any(k in ('width', 'height') for k, _ in kv):
+                fixed.add((src, r))
+        for v in n.values():
+            walk(v)
+    elif isinstance(n, list):
+        for v in n:
+            walk(v)
+
+
+walk(json.loads(subprocess.run(['pandoc', sys.argv[3], '-t', 'json'], capture_output=True,
+                               check=True).stdout.decode('utf-8')))
+
+
+def figures(xml):
+    sect = xml[xml.rfind('<w:sectPr'):]
+
+    def tw(tag, attr):
+        m = re.search(r'<w:%s\b[^>]*\bw:%s="(-?\d+)"' % (tag, attr), sect)
+        return int(m.group(1)) if m else None
+    # zone de texte en EMU (1 twip = 635 EMU) ; 720000 EMU = 2 cm ; page illisible -> centrage seul
+    dims = [tw('pgSz', 'w'), tw('pgMar', 'left'), tw('pgMar', 'right'),
+            tw('pgSz', 'h'), tw('pgMar', 'top'), tw('pgMar', 'bottom')]
+    W = H = None
+    if None not in dims:
+        W = (dims[0] - dims[1] - dims[2]) * 635
+        H = (dims[3] - abs(dims[4]) - abs(dims[5])) * 635 - 720000
+
+    pics = [(d.start(), unquote(unescape(d.group(1))))
+            for d in re.finditer(r'<pic:cNvPr descr="([^"]*)"', xml)]
+
+    def fig(m):
+        p = m.group(0).replace('<w:pStyle w:val="CaptionedFigure" />',
+                               '<w:pStyle w:val="CaptionedFigure" /><w:jc w:val="center" />', 1)
+        e = re.search(r'<wp:extent cx="(\d+)" cy="(\d+)" />', p)
+        d = re.search(r'<pic:cNvPr descr="([^"]*)"', p)
+        src = unquote(unescape(d.group(1))) if d else None
+        rank = sum(1 for pos, s in pics if s == src and pos < m.start())
+        if e and W and (src, rank) not in fixed:
+            cx, cy = int(e.group(1)), int(e.group(2))
+            k = min(W / cx, H / cy)
+            p = p.replace('cx="%d" cy="%d"' % (cx, cy), 'cx="%d" cy="%d"' % (cx * k, cy * k))
+        return p
+    xml = re.sub(r'<w:p><w:pPr><w:pStyle w:val="CaptionedFigure" />.*?</w:p>', fig, xml, flags=re.S)
+    return xml.replace('<w:pStyle w:val="ImageCaption" />',
+                       '<w:pStyle w:val="ImageCaption" /><w:jc w:val="center" />')
+
+
+
 tmp = tempfile.mktemp(suffix='.docx')
 with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zout:
     for item in zin.infolist():
@@ -107,8 +172,8 @@ with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATE
                 xml = xml.replace(placeholder + ' — ', '')
             data = xml.encode('utf-8')
         elif name == 'word/document.xml':
-            data = data.decode('utf-8').replace('<w:tblW w:type="auto" w:w="0" />',
-                                                '<w:tblW w:type="pct" w:w="5000" />').encode('utf-8')
+            data = figures(data.decode('utf-8').replace('<w:tblW w:type="auto" w:w="0" />',
+                                                        '<w:tblW w:type="pct" w:w="5000" />')).encode('utf-8')
         zout.writestr(item, data)
 shutil.move(tmp, path)
 PY

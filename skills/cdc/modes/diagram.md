@@ -17,6 +17,8 @@ Le moteur des diagrammes hors base vit dans le skill : `~/.claude/skills/cdc/dia
 
 Hors CDC (`/cdc diagram class <chemin du code>`, « dessine le diagramme de classes de ce projet ») : étapes 1 à 3 du type, dans le dossier demandé par l'utilisateur, sans insertion ni manifeste.
 
+Taille et position : l'image s'insère seule dans son paragraphe, avec son titre en texte alternatif et SANS attribut de taille. `cdc.sh render` centre chaque figure et sa légende et la porte à la taille maximale : largeur de la zone de texte dans le .docx, le .html et le .pdf, hauteur plafonnée à la page dans le .docx et le .pdf (pas à l'écran). Un `{width=…}` / `{height=…}` ne sert qu'à restreindre volontairement une image : elle reste centrée, à la taille posée.
+
 Livrer (dans un CDC ou non) : chemins du `.html` et du `.png`, nombre d'éléments et de relations, ce qui a été omis faute de source, ce qui n'a pas été vu.
 
 ## Type `db` — dbschema `all`
