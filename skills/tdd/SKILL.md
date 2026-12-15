@@ -39,3 +39,8 @@ When the shape of that interface is itself in question (how deep the module is, 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 - **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.
+- **A test is earned only when it fails under mutation.** Red before the code exists is not enough: the test may be red for another reason (missing import, wrong selector) and green later for a vacuous one. Once green, break the line the test defends (one targeted mutation), see it red for the right reason (read the assertion message), then restore. If no mutation can turn it red, rewrite the test, or rename it so the name states what it really proves.
+  - The mutation must still compile and type-check: a build or type error is a red for the wrong reason. Mutate toward the regression the test guards against (add the forbidden element, call the forbidden route), not by deleting a guard the type system needs.
+  - A mutation that runs later than the assertion (dynamic import, timer) proves nothing: keep it synchronous with what the test observes.
+  - Restore from a backup copy taken before the mutation, then check the file is byte-identical (line endings included), not with `git checkout` or `git stash`, which can rewrite line endings.
+- **Organization and hygiene.** Where tests live and what each one must avoid: see [organization.md](organization.md) and the hygiene section of [tests.md](tests.md).

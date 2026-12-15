@@ -75,3 +75,17 @@ test("calculateTotal sums line items", () => {
   expect(calculateTotal([{ price: 10 }, { price: 5 }])).toBe(15);
 });
 ```
+
+## Hygiene
+
+Rules learned from a project whose suite passed while several tests proved nothing (Seoul Kimchi audit, 2026-12-15):
+
+- **No fixed wait, except to prove an absence.** Wait for the event you assert (an element, a response, a value). A bounded wait is legitimate only when the assertion is "nothing happens": comment it as such, and keep it short.
+- **Read a negative assertion after the event that would have produced it.** "No call to /orders" read right after the page renders passes even if the call leaves 100 ms later. Wait for the request with a timeout that must expire (`expect(page.waitForRequest(pred, { timeout })).rejects.toThrow()`), or for a later observable step.
+- **Playwright's `networkidle` fires once per document.** After the first idle, `waitForLoadState('networkidle')` returns at once, even if a request starts later: it is not a way to "wait for the network" in the middle of a test.
+- **A measurement over an empty selection must fail.** A helper that returns "nothing too small" when its selector found nothing (or only hidden elements) passes without measuring: return a failure marker when zero elements were measured.
+- **An assertion on an initial value proves nothing.** `toHaveText('')` on a live region is true before anything happens: observe after the action that would have filled it.
+- **Mocks are copied from the producer, not guessed.** Shape fixtures from the code that produces the data (resource, serializer, controller), with every field it returns, and make the mock answer what the request sent (a test that sends 290 must not get 300 back).
+- **Fallbacks in assertions hide failures.** `expect(Math.abs(value ?? 1)).toBe(1)` passes when `value` is null and when its sign is wrong: assert the exact expected value.
+- **Clean up in `finally`.** Spawned processes, pipes and temp files are released even when the test fails, or the next tests inherit them.
+- **One name, one proof.** The test name states what is proven; if it promises two cases and covers one, split it or rename it. No duplicate test of the same rule in two files.
