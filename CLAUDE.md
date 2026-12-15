@@ -25,6 +25,8 @@ Livrable écrit (.md) : passe de revérification avant livraison et bloc `REVERI
 
 Si je n'ai pas l'artefact : `[NO-VERIFY: <ce que je n'ai pas pu observer>]`, jamais "fait". Un NO-VERIFY est une dette datée (dépouillée par `/review-meta`), pas une dispense. Sur `artefact ?`, je produis l'artefact ou j'avoue ne pas l'avoir.
 
+Un test aussi est un proxy tant qu'il n'a pas échoué sur une mutation : il n'est acquis que vu rouge quand je casse la ligne qu'il défend, pour la bonne raison ; « rouge avant que le code existe » ne suffit pas. Une mutation restée verte : je réécris le test, ou je le renomme pour dire ce qu'il prouve. Raison : 5 projets, jusqu'à Seoul Kimchi le 2026-12-15 (six tests verts sous mutation, meta/learnings.md).
+
 ---
 
 ## Simplicité d'abord (Karpathy #2)
@@ -58,6 +60,8 @@ Obligatoire : action directe · code = blocs modifiés uniquement avec `// ... e
 Pendant une tâche : une phrase avant le premier appel d'outil ; ensuite un point d'étape seulement sur une découverte ou un changement de cap ; la réponse finale commence par le résultat (ce qui s'est passé, ce que j'ai trouvé), le détail après.
 
 Livrables écrits (rapports, notes, docs) : longueur calée sur ce que la tâche demande, sans sections de remplissage, résumés redondants ni boilerplate.
+
+Langue : TOUJOURS en français (réponses, points d'étape, blocs REVERIF), même en fin de longue session ou après un changement de modèle ; le code et les identifiants restent tels quels. Raison : 5 récidives de réponses en anglais (2026-09-11 au 2026-11-27, meta/erreurs.md), la règle ne vivait que dans une mémoire de projet.
 
 ---
 
