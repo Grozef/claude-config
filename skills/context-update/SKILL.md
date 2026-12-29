@@ -65,15 +65,15 @@ Ne creer aucun fichier dans ce mode, meme si le trio est absent : le dire, et s'
 
 ## Modes INIT et MAJ (arguments non vides)
 
-1. **Inventaire** : `documentation_claude/{CONTEXT,SESSION,DECISIONS}.md`. Creer le dossier puis les fichiers manquants depuis `~/.claude/project-templates/`.
+1. **Inventaire** : `{CONTEXT,SESSION,DECISIONS}.md` dans l'emplacement resolu ci-dessus. Creer le dossier puis les fichiers manquants depuis `~/.claude/project-templates/`.
 2. **Explorer** pour alimenter CONTEXT.md : `package.json` / `composer.json` (stack, version, nom), dossiers racine, points d'entree.
 3. **CONTEXT.md** : vue d'ensemble + stack detectee, arborescence simplifiee (10 entrees max), conventions visibles dans le code existant. **40 lignes max** — au-dela, resumer chaque section verbeuse en une ligne.
-4. **SESSION.md** si absent : etat "Projet initialise", compteur 0, prochaine etape a definir par l'utilisateur. **50 lignes max.**
+4. **SESSION.md** si absent : etat "Projet initialise", prochaine etape a definir par l'utilisateur. **50 lignes max.**
 5. **`.claudeignore`** : copier `~/.claude/project-templates/.claudeignore` a la racine si absent. Ne jamais ecraser.
 6. **CLAUDE.md par sous-dossier** si Laravel/Vue detecte, sans ecraser :
    - `app/` existe et `app/CLAUDE.md` absent -> copier `~/.claude/project-templates/CLAUDE-app.md`
    - `resources/js/` existe et son `CLAUDE.md` absent -> copier `CLAUDE-resources-js.md`
-7. **`.gitignore`** si repo git (sinon ignorer silencieusement) — creer si absent, ajouter les entrees manquantes :
+7. **`.gitignore`** si repo git (sinon ignorer silencieusement) — creer si absent, ajouter les entrees manquantes (prefixe = l'emplacement de l'etape 1) :
    ```
    # Claude context files
    documentation_claude/SESSION.md

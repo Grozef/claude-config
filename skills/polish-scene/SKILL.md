@@ -11,8 +11,8 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 
 **Cible :** $ARGUMENTS
 
-> Ce skill RÉÉCRIT. C'est ce qui le distingue de `/review-scene` et `/review-chapter`,
-> qui produisent un rapport en lecture seule.
+> Ce skill RÉÉCRIT. C'est ce qui le distingue de `/review-scene`,
+> qui produit un rapport en lecture seule.
 > Il n'écrit jamais directement dans les fichiers de données du moteur.
 
 ---

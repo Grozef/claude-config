@@ -7,7 +7,7 @@ description: |
 
 # Skill : Refactoring
 
-**Contexte requis** — si manquant, demander en une seule fois : le code source (collé ou fichier) ; l'objectif (lisibilité, performance, découplage) ; les contraintes (signature publique à garder ? compatibilité version ? tests existants ?).
+**Contexte** — le lire d'abord dans le projet (code source, appelants pour la signature publique, tests existants, versions). Demander en une seule fois seulement ce que le projet ne dit pas : l'objectif s'il est ambigu (lisibilité, performance, découplage).
 
 **Interne, non affiché :** isoler les seuls blocs qui changent réellement ; ne rien restructurer hors du périmètre demandé ; conserver le style de nommage existant, sauf si c'est précisément ce qu'on corrige.
 

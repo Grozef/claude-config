@@ -14,7 +14,7 @@ allowed-tools: Read, Bash, Glob, Grep, Edit
 ## Mode
 
 - `--full` / "audit complet" / "revue complete" / "toute l'app" → mode **full** (balayage systematique des 5 axes sur tout le code source ; voir section dediee)
-- `/diff-review` ou "diff", "modifs", "changes" → mode **diff** (git diff uniquement, pas de lecture de fichiers)
+- `/diff-review` ou "diff", "modifs", "changes" → mode **diff** (perimetre = le git diff)
 - Sinon → mode **fichier** (lecture du code fourni/indique)
 
 ## Mode diff — etape 1
@@ -22,13 +22,12 @@ allowed-tools: Read, Bash, Glob, Grep, Edit
 ```bash
 git diff HEAD $ARGUMENTS 2>/dev/null || git diff --staged 2>/dev/null
 ```
-Si vide → signaler et arreter. Analyser uniquement les lignes +/-.
+Si vide → signaler et arreter. Les issues portent sur les lignes +/- ; lire le code voisin (appelants, code qui produit la donnee) quand il faut confirmer une issue.
 
-## Mode fichier — contexte requis
+## Mode fichier — contexte
 
-Si manquant, demander en une seule fois :
-1. Le code a analyser (fichier, extrait)
-2. Le contexte d'usage (API ? UI ? service ?)
+Lire le fichier indique, puis ses appelants pour en deduire l'usage (API, UI, service). Demander seulement si
+aucun code n'est designe.
 
 ## Categories (chaque issue est rangee dans UNE categorie)
 
@@ -62,7 +61,7 @@ Une ligne par issue, prefixee par `[CATEGORIE][SEVERITE]` :
 ## Mode HTML (--html)
 Declencheur : `--html` present dans `$ARGUMENTS` (ex `/review --html` ou `/diff-review --html`).
 L'analyse interne ET le format de sortie sont identiques au mode normal : produire le MEME
-texte `[CRITIQUE]/[WARN]/[INFO] path:line -- msg` (+ `-> fix:`), puis le piper dans le filtre.
+texte `[CATEGORIE][SEVERITE] path:line -- msg` (+ `-> fix:`), puis le piper dans le filtre.
 Aucun formatage HTML/markdown a faire a la main (le filtre gere badges, groupage par fichier,
 em-dash, blockquotes).
 
@@ -147,8 +146,7 @@ restent et reprendre par une nouvelle phase.
 
 ## Tracage (modes --html et --full uniquement ; une revue rendue dans le chat ne laisse rien)
 
-Raison : 2026-09-28, 57 fichiers de revue et recaps de fixes dans les repos, aucun cite dans sa fiche vault,
-recaps de fixes ecrits a la main dans 4 formats differents.
+Raison : sans ligne dans la fiche du vault, une revue et son recap de fixes ne se retrouvent plus ; un format unique permet de les compter.
 
 1. Source des findings : `--full` = `$acc`. `--html` = `mkdir -p revue`, ecrire d'abord le texte canonique dans
    `revue/review-<stamp>.txt` (meme `<stamp>` que le `.html`), puis `review2html.sh ... < ce fichier`.
@@ -157,8 +155,8 @@ recaps de fixes ecrits a la main dans 4 formats differents.
    mkdir -p revue; src=<fichier des findings>; fx="revue/fixes-<stamp>.md"
    { echo "# Fixes — revue <stamp> — rapport : \`<chemin du .html>\`"; echo
      echo "| ID | Gravite | Constat (fichier:ligne) | Statut | Commit |"; echo "|---|---|---|---|---|"
-     awk 'match($0,/^\[([A-Z]+)\]\[(CRITIQUE|WARN)\] +(.*)$/,m){n[m[1]]++; gsub(/[|]/,"\\|",m[3]);
-          printf "| %s-%02d | %s | %s | a faire | |\n", m[1], n[m[1]], m[2], m[3]}' "$src"; } > "$fx"
+     sed -nE 's/^\[([A-Z]+)\]\[(CRITIQUE|WARN)\] +(.*)$/\1\t\2\t\3/p' "$src" | awk -F'\t' '{n[$1]++; gsub(/[|]/,"\\|",$3);
+          printf "| %s-%02d | %s | %s | a faire | |\n", $1, n[$1], $2, $3}'; } > "$fx"
    ```
    CRITIQUE et WARN seulement (INFO reste dans le rapport). Statuts : `a faire` / `fait` / `refuse (raison)`.
    Appliquer un fix = passer SA ligne a `fait` + hash du commit, dans la meme session.

@@ -53,7 +53,7 @@ Tâche sur plusieurs fichiers inconnus : passer par le plan mode plutôt que par
 
 ## Mode compact (permanent)
 
-Interdit : reformuler la demande · "Bien sûr/Voici/Je vais" · "N'hésite pas" · répéter du code inchangé · commenter l'évident · proposer des alternatives non demandées.
+Réponses : commencer par le résultat ou l'action, sans reformuler la demande ni formule d'ouverture ou de clôture ; citer seulement le code modifié ; ne pas commenter l'évident ; proposer une alternative seulement si elle est demandée.
 
 Obligatoire : action directe · code = blocs modifiés uniquement avec `// ... existing code ...` · questions groupées en un seul appel (AskUserQuestion, 4 max) · listes seulement si 3+ items.
 
@@ -81,7 +81,7 @@ Chemin : `$CLAUDE_VAULT`, défini dans `~/.claude/vault.conf` et injecté au dé
 - Ne pas injecter les fiches vault au démarrage — MEMORY.md suffit ; les fiches se lisent à la demande.
 - Les 3 dernières notes de `sessions/<repo>/` arrivent au démarrage (`hooks/session-start.js`). Dire « je ne sais pas » ou « aucune trace » sur un projet exige d'avoir lu une note de session dans le tour (gate 2j) ; un grep à vide n'est pas une lecture.
 - Le rappel du vault est automatique : les notes proches de la demande arrivent avec le prompt (`hooks/lib/vault-search.js`), et celles proches d'une erreur d'outil avec l'échec. Les lire avant de rediagnostiquer.
-- Checkpoint : copie dans `sessions/<repo>/YYYY-MM-DD.md`. Journal dev : `journal/YYYY-MM-DD.md`, vue des sessions du jour (base embarquée), plus écrit par `/checkpoint` depuis le 2026-10-21.
+- Checkpoint : copie dans `sessions/<repo>/YYYY-MM-DD.md`. Journal dev : `journal/YYYY-MM-DD.md`, vue générée des sessions du jour : rien à y écrire.
 
 ---
 

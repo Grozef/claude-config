@@ -17,7 +17,7 @@ Fichier cible (chemin ABSOLU, jamais relatif au projet courant) :
 (ligne `Vault : <chemin>`). Sans cette ligne, aucun vault n'est configuré : le dire et s'arrêter,
 ne jamais inventer de chemin.
 
-## Structure du fichier (depuis 2026-07-15 : organisation PAR PROJET)
+## Structure du fichier (organisation PAR PROJET)
 
 - Un bloc `## Projets (index + chemins)` en tête : liste TOUS les projets + chemin réel (incl. hors-www). Reference, pas des taches.
 - Puis un titre `## <projet>` par projet ayant des taches (ex `## projet-a`, `## projet-b`, `## carte / libelle-compose`).
@@ -26,12 +26,12 @@ ne jamais inventer de chemin.
   `[toi]` = la suite dépend de l'utilisateur (observation écran / appareil / prod / AWS, tiers, décision,
   commit, push ou déploiement qu'il lance), `[moi]` = faisable par Claude depuis le poste (code, doc, tests).
 - `texte` = l'ACTION RESTANTE, une phrase, 200 caractères au plus. PAS d'annotation inline `[maj ...]` /
-  `[verif ... : texte]` (2026-10-19 : 38 lignes devenues des journaux, jusqu'à 2 257 car., toDo invérifiable
+  `[verif ... : texte]` (sinon la ligne devient un journal, invérifiable
   en un passage). Quand un item avance, sa ligne est RÉÉCRITE (nouvelle action restante) ; le détail va dans
   `$CLAUDE_VAULT/sessions/<repo>/<date>.md`. `[verif YYYY-MM-DD]` = date de la dernière vérification RÉELLE
   (artefact regardé), absent si jamais vérifié ; ne jamais le redater sans artefact.
 - Plus récent en haut de chaque bloc projet. Les faits (`- [x]`) vivent dans `$CLAUDE_VAULT/TODO-archive.md`,
-  sous le même titre `## <projet>` (depuis 2026-10-05 : les cochés pesaient 102 Ko sur 139).
+  sous le même titre `## <projet>`.
 
 ## Règle commune
 
@@ -56,7 +56,7 @@ une structure supposée), jamais le fichier entier : `grep -n '^## ' TODO.md` (B
 
 ### `list [projet|toi|moi]`
 Les chiffres et la numérotation sortent de `bash ~/.claude/tools/todo-summary.sh`, jamais d'un comptage à la main
-(2026-10-19 : le compteur « op » du démarrage recopié comme total). Afficher sa sortie TELLE QUELLE, sans commentaire.
+(le compteur « op » du démarrage n'est pas un total). Afficher sa sortie TELLE QUELLE, sans commentaire.
 - Sans argument → `todo-summary.sh` : une ligne par projet (ouverts, plus ancien, à toi / à moi, sans tag). PAS le
   détail des items : la liste complète (90+ items) n'est jamais affichée d'un bloc.
 - Avec un nom de projet → `todo-summary.sh <projet>` : items du bloc numérotés (c'est la numérotation de `done`).
@@ -67,7 +67,7 @@ Confronte les items d'UN projet à leur source. Jamais plusieurs projets dans le
 1. `todo-summary.sh <projet>` pour la liste numérotée.
 1b. Avant tout item : `ls` du chemin donné par l'index et lecture de la dernière `sessions/<repo>/<date>.md` du projet. Chemin absent
    ou session qui cite un autre dépôt (ex. monorepo) : corriger d'abord l'index et les items qui visent l'ancien dépôt
-   (incident 2026-10-21 : items du projet vérifiés dans les 2 dépôts remplacés la veille par `www/<projet>`).
+   (sinon les items se vérifient dans un dépôt remplacé).
 2. Pour CHAQUE item : l'artefact qui établit son état (git du dépôt, fichier:ligne lu dans son contexte, base locale,
    run CI). Un `git log` de dépôt n'établit pas l'état d'un item ; une ligne de grep se lit avec ses voisines.
 3. Rendre un tableau `n | item (court) | artefact regardé | constat` ; sans artefact possible (écran, appareil,

@@ -7,7 +7,7 @@ description: |
 
 # Skill : Linux / Shell
 
-**Contexte requis** — si manquant, demander en une seule fois : distribution et version (`cat /etc/os-release`) ; besoin (commande ponctuelle, script réutilisable, cron) ; privilège disponible (root / sudo / user).
+**Contexte** — si la commande vise ce poste, lire soi-même la distribution (`/etc/os-release`) et les droits (`id`). Pour une autre machine, demander en une seule fois ce qui manque : distribution et version, privilège disponible (root / sudo / user).
 
 ## Standards appliqués d'office
 

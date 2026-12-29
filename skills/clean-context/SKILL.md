@@ -11,9 +11,9 @@ allowed-tools: Read, Edit, Bash
 
 ## Etapes
 
-> Le trio de contexte vit dans `documentation_claude/` (reorg 2026-07-17), fallback racine
-> si non migré. `DECISIONS.md`/`CONTEXT.md` ci-dessous = `documentation_claude/<fichier>` s'il
-> existe, sinon `<fichier>` à la racine. Les `CLAUDE.md` restent à la racine (ne pas déplacer).
+> Le trio de contexte vit dans le premier dossier existant : `docs/documentation_claude/`,
+> `documentation_claude/`, racine. `DECISIONS.md`/`CONTEXT.md` ci-dessous s'entendent dans ce
+> dossier. Les `CLAUDE.md` restent à la racine (ne pas déplacer).
 
 1. **Nettoyer DECISIONS.md** si > 20 lignes :
    - Garder les 5 entrees les plus recentes
@@ -28,8 +28,8 @@ allowed-tools: Read, Edit, Bash
    ```bash
    find . -name "CLAUDE.md" -not -path "*/node_modules/*" -not -path "*/vendor/*" | xargs wc -l 2>/dev/null
    ```
-   - <= 30 lignes : OK
-   - 31-50 lignes : WARN — proposer compression
-   - > 50 lignes : CRITIQUE — compresser (supprimer regles deja dans CLAUDE.md global, listes > 5 items, commentaires)
+   - Signaler ce qui peut sortir : regle deja dans le CLAUDE.md global, fait que le code contredit, chemin ou commande qui n'existe plus
+   - Garder le contexte propre au projet (contraintes, raisons, conventions), quelle que soit la longueur du fichier
+   - Proposer les coupes, les appliquer apres accord
 
-4. **Confirmer** : `Contexte nettoye — DECISIONS: X->Y, CONTEXT: X->Y, CLAUDE.md: N fichiers (X warns)`
+4. **Confirmer** : `Contexte nettoye — DECISIONS: X->Y, CONTEXT: X->Y, CLAUDE.md: N fichiers (X coupes proposees)`

@@ -7,7 +7,7 @@ description: |
 
 # Skill : Génération de documentation
 
-**Contexte requis** — si manquant, demander en une seule fois : le code ou le fichier à documenter ; le type (PHPDoc, JSDoc, README, doc API) ; l'audience (dev interne, API publique, onboarding).
+**Contexte** — le lire d'abord dans le projet (code à documenter, style de doc déjà en place, qui donne le type PHPDoc ou JSDoc). Demander en une seule fois seulement ce que la demande et le projet ne disent pas, en général l'audience (dev interne, API publique, onboarding).
 
 ## Règles
 

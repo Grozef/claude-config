@@ -7,7 +7,7 @@ description: |
 
 # Skill : Génération Laravel
 
-**Contexte requis** — si manquant, demander en une seule fois : version Laravel (10/11/autre) ; artefact à générer ; contexte métier minimal (ressource, relations clés) ; conventions visibles du projet (API Resource ? Repository ? Actions ?).
+**Contexte** — le lire d'abord dans le projet (`composer.json` pour les versions de Laravel et PHP, code voisin pour les conventions : API Resource, Repository, Actions). Demander en une seule fois seulement ce que le projet ne dit pas : artefact à générer, contexte métier.
 
 ## Standards appliqués d'office
 

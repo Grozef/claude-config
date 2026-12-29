@@ -7,7 +7,7 @@ description: |
 
 # Skill : Génération Vue 3 + Ionic
 
-**Contexte requis** — si manquant, demander en une seule fois : cible (Vue 3 seul / Ionic+Vue / Ionic natif) ; artefact (composant, page, composable, store) ; rôle fonctionnel et données (props, events émis, API consommée) ; TypeScript strict ou JS.
+**Contexte** — le lire d'abord dans le projet (`package.json` pour la cible Vue ou Ionic, `tsconfig.json` pour TypeScript, code voisin pour les conventions, code qui produit la donnée pour l'API consommée). Demander en une seule fois seulement ce que le projet ne dit pas : artefact, rôle fonctionnel.
 
 ## Standards appliqués d'office
 

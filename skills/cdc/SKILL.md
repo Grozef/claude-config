@@ -14,9 +14,9 @@ allowed-tools: Read, Write, Glob, Grep, Bash
 
 **Argument :** $ARGUMENTS
 
-Modèle unique depuis le 2026-10-16 (décision utilisateur : uniformiser les CDC de tous les projets), remplacé le 2026-11-19 par le CDC v0.2 d'un projet réel (plan, colonnes et styles ; annexe A et matrice RACI 5.1 gardées de l'ancien modèle) : `templates/Modele_CDC.docx` (original, en-tête ramené à « [Nom du projet] »), calqué en `trames/trame-modele.md` ; `templates/reference-cdc.docx` en est la reference-doc pandoc. Les anciennes trames `public|tech|full|cdcf` sont retirées. Mise à jour du modèle : section finale.
+Modèle unique, décision de l'utilisateur pour uniformiser les CDC de tous les projets : `templates/Modele_CDC.docx` (original de l'utilisateur, en-tête ramené à « [Nom du projet] » ; annexe A et matrice RACI 5.1 viennent de l'ancien modèle), calqué en `trames/trame-modele.md` ; `templates/reference-cdc.docx` en est la reference-doc pandoc. Mise à jour du modèle : section finale.
 
-Outils (tous via `bash ~/.claude/tools/cdc.sh <commande>`) : `state`, `inventory`, `scaffold`, `fiches`, `check`, `manifest`, `draw`, `testplan`, `testcov`, `dbtests`, `lint`, `render`, `docx2pdf`. Le déterministe passe par eux, jamais à la main. Moteur des diagrammes hors base : `diagram/` (lib, types, tests : `node --test diagram/tests/*.test.mjs` et `python -m pytest diagram/tests`).
+Outils (tous via `bash ~/.claude/tools/cdc.sh <commande>`) : `state`, `inventory`, `scaffold`, `fiches`, `check`, `manifest`, `draw`, `testplan`, `testcov`, `dbtests`, `lint`, `render`, `docx2pdf`. Le déterministe passe par eux, jamais à la main. Moteur des diagrammes hors base : `diagram/` (lib, types, tests : `node --test diagram/tests/*.test.mjs` et `python3 -m pytest diagram/tests`, `python` sous Windows).
 
 ## Garde-fous (non négociables)
 

@@ -21,7 +21,7 @@ effort: low
 
 1. **Collecter** (ne pas afficher) :
    - `git diff --name-only 2>/dev/null` + `git log --oneline -5 2>/dev/null`
-   - Lire `documentation_claude/SESSION.md` (fallback `SESSION.md`) si present
+   - Lire SESSION.md dans le premier dossier existant : `docs/documentation_claude/`, `documentation_claude/`, racine
 
 2a. **Mode resume** :
 ```
@@ -42,6 +42,6 @@ Raison : [pourquoi]
 Impact : [ce que ca change]
 ```
 
-3. **Ecrire en tete de `documentation_claude/DECISIONS.md`** (fallback `DECISIONS.md` si le projet a encore le trio à la racine ; creer dans `documentation_claude/` si absent). Garder max 5 entrees.
+3. **Ecrire en tete de DECISIONS.md**, dans ce meme dossier (aucun trio dans le projet : creer `documentation_claude/`). Garder max 5 entrees.
 
 4. **Confirmer** : `Session resumee → DECISIONS.md [N lignes]` ou `Decision enregistree -- [titre]`
