@@ -49,5 +49,6 @@ fi
 # alors qu'un de ses autres tags en portait. Constate le 2026-09-08.
 alt=""
 for t in $tags; do alt="${alt:+$alt|}\[\[$t\]\]"; done
-grep -Ein "^- \[ \].*($alt)" "$TODO" 2>/dev/null \
+# Numeros globaux de todo-summary.sh (ceux de /todo done), jamais des numeros de ligne.
+bash "$(dirname "$0")/todo-summary.sh" tout | grep -Ei "^[0-9]+\. .*($alt)" \
   || echo "(aucun item toDo non coche pour [$tags])"
