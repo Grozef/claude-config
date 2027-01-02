@@ -62,7 +62,11 @@ scan() { # scan <libelle> <regex etendue>
 # 2026-11-20 : + mots courants ou noms d'outillage qui sont aussi des dossiers du vault
 # (hero, veille = « la veille », learnings = meta/learnings.md, quasar = framework,
 # dbschema = skill public publie volontairement).
-STOP='claude|obsidian|cdc|app|apps|back|front|frontend|saved|www|dev|api|web|src|doc|docs|tmp|new|old|test|tests|fichiers|generator|memory|config|skills|tools|hooks|notes|projet|projets|session|sessions|inspection|vault|hero|veille|learnings|quasar|dbschema'
+# 2027-01-02 : + rapport (dossier sessions/rapport ; le mot noyait le controle sous 61 lignes
+# « rapport de phase », « rapport d'audit »...) et seoulkimchi / kimchi (projet de demonstration
+# fictif, cite volontairement dans CLAUDE.md et skills/tdd ; `kimchi` = fin du nom de dossier
+# dans ~/.claude/projects).
+STOP='claude|obsidian|cdc|app|apps|back|front|frontend|saved|www|dev|api|web|src|doc|docs|tmp|new|old|test|tests|fichiers|generator|memory|config|skills|tools|hooks|notes|projet|projets|session|sessions|inspection|vault|hero|veille|learnings|quasar|dbschema|rapport|seoulkimchi|kimchi'
 names=$( { [ -n "$vault" ] && ls -1 "$vault/projets" "$vault/sessions" 2>/dev/null
            ls -1 "$HOME/.claude/projects" 2>/dev/null | sed 's/.*-//'
          } | grep -v ':' | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9]//g' \
