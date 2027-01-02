@@ -95,7 +95,8 @@ Scripts appelés par les skills ou à la main : `cdc.sh`, `md2html.sh`, `md2docx
 `hooks-healthcheck.sh`, `transcript-metrics.js` (tokens, outils et blocages lus dans les
 transcripts réels ; `--archive` les met à l'abri de la purge à 2 jours), `sync-memory-to-vault.sh` (sauvegarde la mémoire par projet dans le
 vault — la source reste en place, c'est Claude Code qui la lit), `rapatrie-livrables.sh` (copie
-datée dans le vault des CDC que les fiches référencent ; les revues restent dans leur repo).
+datée dans le vault des CDC que les fiches référencent, avec leurs images ; les revues restent dans leur repo),
+`vault-liens.mjs` (notes orphelines, liens cassés et liens ambigus du vault).
 
 `audit-public.sh` est à lancer avant tout push : il vérifie qu'aucun nom de projet réel,
 chemin machine, identité ou secret n'est indexé. La liste des noms recherchés est dérivée du

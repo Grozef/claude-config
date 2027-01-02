@@ -31,7 +31,40 @@ dry=0; refresh=0
 case "${1:-}" in --dry-run) dry=1; shift ;; --refresh) refresh=1; shift ;; esac
 only="${1:-}"
 today=$(date +%Y-%m-%d)
-copied=0; same=0; changed=0; missing=0; relative=0
+copied=0; same=0; changed=0; missing=0; relative=0; images=0
+
+# Images locales integrees (`![..](chemin relatif)`) par un CDC .md : sans elles la copie affiche
+# des liens casses dans le vault. Lues dans la COPIE (dans la source tant que la copie n'existe pas :
+# apercu --dry-run), prises a cote de la source. Meme regle que pour le CDC : une image deja copiee
+# n'est remplacee que par --refresh, et une source qui a change depuis est signalee.
+# Images seulement (png, jpg, svg, gif, webp) : les `.html` interactifs pesent plusieurs Mo chacun
+# et restent dans le repo. Un espace ecrit `%20` dans le lien est decode.
+copie_images() { # <source .md> <copie .md> <rel .md> <ref .md>
+  case "$2" in *.md) ;; *) return 0 ;; esac
+  local sd cd img s lu="$2"
+  [ -f "$lu" ] || lu="$1"
+  sd=$(dirname "$1"); cd=$(dirname "$2")
+  while IFS= read -r img; do
+    [ -n "$img" ] || continue
+    img="${img//%20/ }"
+    case "$img" in *..*|/*|[A-Za-z]:*|http:*|https:*) continue ;; esac
+    [ -f "$sd/$img" ] || continue
+    if [ -f "$cd/$img" ]; then
+      cmp -s "$sd/$img" "$cd/$img" && continue
+      if [ "$refresh" -eq 0 ]; then
+        echo "[IMAGE MODIFIEE DEPUIS LA COPIE, non ecrasee] $proj : $(dirname "$3")/$img"; changed=$((changed+1)); continue
+      fi
+    fi
+    images=$((images+1))
+    if [ "$dry" -eq 1 ]; then echo "[IMAGE A COPIER] $proj : $(dirname "$3")/$img"; continue; fi
+    mkdir -p "$(dirname "$cd/$img")"
+    cp "$sd/$img" "$cd/$img"
+    s=$(sha256sum "$sd/$img" | cut -d' ' -f1)
+    printf '| [%s](%s) | `%s` | %s | `%s` | %s |\n' "$(dirname "$3")/$img" "$(dirname "${3// /%20}")/${img// /%20}" "$(dirname "$4")/$img" "image" "$s" "$today" >> "$manifest"
+    echo "[IMAGE] $proj : $(dirname "$3")/$img"
+  done < <(tr -d '\r' < "$lu" | grep -oE '!\[[^]]*\]\([^)#?]+\.(png|jpe?g|svg|gif|webp)\)' | sed -E 's/^.*\]\(//; s/\)$//' | sort -u)
+  return 0
+}
 
 for dir in "$vault"/projets/*/; do
   proj=$(basename "$dir")
@@ -60,14 +93,14 @@ for dir in "$vault"/projets/*/; do
       sum=$(sha256sum "$src" | cut -d' ' -f1)
       if [ -f "$copy" ]; then
         if [ "$(sha256sum "$copy" | cut -d' ' -f1)" = "$sum" ]; then
-          echo "[DEJA A JOUR] $proj : $rel"; same=$((same+1)); continue
+          echo "[DEJA A JOUR] $proj : $rel"; same=$((same+1)); copie_images "$src" "$copy" "$rel" "$ref"; continue
         elif [ "$refresh" -eq 0 ]; then
-          echo "[SOURCE MODIFIEE DEPUIS LA COPIE, non ecrasee] $proj : $rel"; changed=$((changed+1)); continue
+          echo "[SOURCE MODIFIEE DEPUIS LA COPIE, non ecrasee] $proj : $rel"; changed=$((changed+1)); copie_images "$src" "$copy" "$rel" "$ref"; continue
         fi
       fi
 
       if [ "$dry" -eq 1 ]; then
-        echo "[A COPIER] $proj : $rel ($(wc -c < "$src") octets)"; copied=$((copied+1)); continue
+        echo "[A COPIER] $proj : $rel ($(wc -c < "$src") octets)"; copied=$((copied+1)); copie_images "$src" "$copy" "$rel" "$ref"; continue
       fi
       srcdir=$(dirname "$src")
       if git -C "$srcdir" ls-files --error-unmatch "$src" >/dev/null 2>&1; then
@@ -82,9 +115,10 @@ for dir in "$vault"/projets/*/; do
       fi
       printf '| [%s](%s) | `%s` | %s | `%s` | %s |\n' "$rel" "${rel// /%20}" "$ref" "$commit" "$sum" "$today" >> "$manifest"
       echo "[COPIE] $proj : $rel"; copied=$((copied+1))
+      copie_images "$src" "$copy" "$rel" "$ref"
     done < <(awk '/^## CDC[[:space:]]*$/{s=1;next} /^## /{s=0} s' "$note" | tr -d '\r' | grep -oE '`[^`]+`' | tr -d '`' | grep -E '/|\.[A-Za-z0-9]+$' | sort -u)
   done
 done
 
 label="copie(s)"; [ "$dry" -eq 1 ] && label="a copier (--dry-run, rien ecrit)"
-echo "rapatrie-livrables : $copied $label, $same deja a jour, $changed source(s) modifiee(s), $missing introuvable(s), $relative sans chemin absolu"
+echo "rapatrie-livrables : $copied $label, $same deja a jour, $changed source(s) modifiee(s), $missing introuvable(s), $relative sans chemin absolu, $images image(s)"
